@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Solar System - A-Frame Practical</title>
+  <script src="script/aframe.min.js"></script>
+  <script>
+    if (window.location.protocol === 'file:') {
+      document.write('<script src="script/textures.js"><\/script>');
+    }
+  </script>
+  <script>
+    // Custom component so every planet label always faces the camera and stays upright while orbiting
+    AFRAME.registerComponent('billboard', {
+      init: function () {
+        this._camQuat = new THREE.Quaternion();
+        this._parentQuat = new THREE.Quaternion();
+      },
+      tick: function () {
+        const camera = this.el.sceneEl.camera;
+        if (!camera) return;
+        camera.getWorldQuaternion(this._camQuat);
+        const parent = this.el.object3D.parent;
+        if (parent) {
+          parent.updateMatrixWorld(true);
+          parent.getWorldQuaternion(this._parentQuat);
+          this.el.object3D.quaternion.copy(this._parentQuat.invert().multiply(this._camQuat));
+        } else {
+          this.el.object3D.quaternion.copy(this._camQuat);
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <a-scene>
+    <!-- Assets Management System -->
+    <a-assets>
+      <img id="sky-tex" src="texture/2k_stars_milky_way.jpg">
+      <img id="sun-tex" src="texture/2k_sun.jpg">
+      <img id="mercury-tex" src="texture/2k_mercury.jpg">
+      <img id="venus-tex" src="texture/2k_venus_surface.jpg">
+      <img id="earth-tex" src="texture/2k_earth_daymap.jpg">
+      <img id="moon-tex" src="texture/2k_moon.jpg">
+      <img id="mars-tex" src="texture/2k_mars.jpg">
+      <img id="jupiter-tex" src="texture/2k_jupiter.jpg">
+      <img id="saturn-tex" src="texture/2k_saturn.jpg">
+      <img id="saturn-ring-tex" src="texture/2k_saturn_ring_alpha.png">
+      <img id="uranus-tex" src="texture/2k_uranus.jpg">
+      <img id="neptune-tex" src="texture/2k_neptune.jpg">
+    </a-assets>
+    <script>
+      if (window.LOCAL_TEXTURES) {
+        document.querySelectorAll('a-assets img[id]').forEach(function (img) {
+          if (window.LOCAL_TEXTURES[img.id]) {
+            img.src = window.LOCAL_TEXTURES[img.id];
+          }
+        });
+      }
+    </script>
+
+    <!-- Starry Sky Background -->
+    <a-sky src="#sky-tex" rotation="0 -90 0"></a-sky>
+
+    <!-- Camera -->
+    <a-entity position="20 24 34" rotation="-35 0 0">
+      <a-camera fov="55" wasd-controls="acceleration: 40" look-controls></a-camera>
+    </a-entity>
+
+    <!-- Lighting -->
+    <a-light type="ambient" color="#bbbbbb" intensity="1.2"></a-light>
+    <a-light type="point" intensity="2.5" position="0 0 0" color="#ffffff"></a-light>
+
+    <!-- SUN -->
+    <a-entity position="0 0 0">
+      <a-sphere 
+        id="sun" 
+        radius="5" 
+        src="#sun-tex"
+        material="shader: flat"
+        animation="property: rotation; to: 0 360 0; loop: true; dur: 25000; easing: linear">
+      </a-sphere>
+      <a-text value="SUN" font="exo2bold" position="-0.8 -7.1 0" align="center" color="#ffffff" width="26" billboard></a-text>
+    </a-entity>
+
+    <!-- ORBITAL RINGS -->
+    <a-ring color="#6688bb" radius-inner="7.95" radius-outer="8.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="10.95" radius-outer="11.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="14.45" radius-outer="14.55" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="17.95" radius-outer="18.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="23.45" radius-outer="23.55" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="29.95" radius-outer="30.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="35.95" radius-outer="36.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="40.95" radius-outer="41.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+    <a-ring color="#6688bb" radius-inner="44.95" radius-outer="45.05" rotation="-90 0 0" material="side: double; opacity: 0.5; transparent: true"></a-ring>
+
+    <!-- 1. MERCURY (Label below) -->
+    <a-entity rotation="0 -26 0" animation="property: rotation; to: 0 334 0; loop: true; dur: 12000; easing: linear">
+      <a-entity position="8 0 0">
+        <a-sphere radius="0.6" src="#mercury-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 6000; easing: linear">
+        </a-sphere>
+        <a-text value="MERCURY" font="exo2bold" position="0 -1.5 0" align="center" color="#ffffff" width="22" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 2. VENUS (Label above) -->
+    <a-entity rotation="0 32 0" animation="property: rotation; to: 0 392 0; loop: true; dur: 18000; easing: linear">
+      <a-entity position="11 0 0">
+        <a-sphere radius="0.95" src="#venus-tex"
+          animation="property: rotation; to: 0 -360 0; loop: true; dur: 8000; easing: linear">
+        </a-sphere>
+        <a-text value="VENUS" font="exo2bold" position="0 1.8 0" align="center" color="#ffffff" width="22" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 3. EARTH + MOON (Earth label below, Moon label above) -->
+    <a-entity rotation="0 -12 0" animation="property: rotation; to: 0 348 0; loop: true; dur: 24000; easing: linear">
+      <a-entity position="14.5 0 0">
+        <a-sphere radius="1.05" src="#earth-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 3000; easing: linear">
+        </a-sphere>
+        <a-text value="EARTH" font="exo2bold" position="0 -2.2 0" align="center" color="#ffffff" width="22" billboard></a-text>
+
+        <!-- Moon -->
+        <a-entity rotation="0 45 0" animation="property: rotation; to: 0 405 0; loop: true; dur: 9000; easing: linear">
+          <a-entity position="1.9 1.1 0">
+            <a-sphere radius="0.28" src="#moon-tex"></a-sphere>
+            <a-text value="MOON" font="exo2bold" position="0 0.85 0" align="center" color="#ffffff" width="17" billboard></a-text>
+          </a-entity>
+        </a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- 4. MARS (Label below) -->
+    <a-entity rotation="0 -36 0" animation="property: rotation; to: 0 324 0; loop: true; dur: 32000; easing: linear">
+      <a-entity position="18 0 0">
+        <a-sphere radius="0.75" src="#mars-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 3200; easing: linear">
+        </a-sphere>
+        <a-text value="MARS" font="exo2bold" position="0 -1.7 0" align="center" color="#ffffff" width="22" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 5. JUPITER (Label below) -->
+    <a-entity rotation="0 -8 0" animation="property: rotation; to: 0 352 0; loop: true; dur: 44000; easing: linear">
+      <a-entity position="23.5 0 0">
+        <a-sphere radius="2.4" src="#jupiter-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 2000; easing: linear">
+        </a-sphere>
+        <a-text value="JUPITER" font="exo2bold" position="0 -3.6 0" align="center" color="#ffffff" width="26" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 6. SATURN + RINGS (Label below) -->
+    <a-entity rotation="0 26 0" animation="property: rotation; to: 0 386 0; loop: true; dur: 56000; easing: linear">
+      <a-entity position="30 0 0">
+        <a-entity rotation="15 0 20">
+          <a-sphere radius="1.9" src="#saturn-tex"
+            animation="property: rotation; to: 0 360 0; loop: true; dur: 2200; easing: linear">
+          </a-sphere>
+          <a-ring radius-inner="2.3" radius-outer="3.8" rotation="-90 0 0"
+            material="src: #saturn-ring-tex; side: double; transparent: true">
+          </a-ring>
+        </a-entity>
+        <a-text value="SATURN" font="exo2bold" position="0 -4.1 0.8" align="center" color="#ffffff" width="26" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 7. URANUS (Label below) -->
+    <a-entity rotation="0 -26 0" animation="property: rotation; to: 0 334 0; loop: true; dur: 68000; easing: linear">
+      <a-entity position="36 0 0">
+        <a-sphere radius="1.35" src="#uranus-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 2800; easing: linear">
+        </a-sphere>
+        <a-text value="URANUS" font="exo2bold" position="0 -2.8 0" align="center" color="#ffffff" width="24" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 8. NEPTUNE (Label above) -->
+    <a-entity rotation="0 18 0" animation="property: rotation; to: 0 378 0; loop: true; dur: 82000; easing: linear">
+      <a-entity position="41 0 0">
+        <a-sphere radius="1.3" src="#neptune-tex"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 2900; easing: linear">
+        </a-sphere>
+        <a-text value="NEPTUNE" font="exo2bold" position="0 2.2 0" align="center" color="#ffffff" width="24" billboard></a-text>
+      </a-entity>
+    </a-entity>
+
+    <!-- 9. PLUTO (Label above) -->
+    <a-entity rotation="0 0 0" animation="property: rotation; to: 0 360 0; loop: true; dur: 96000; easing: linear">
+      <a-entity position="45 0 0">
+        <a-sphere radius="0.4" src="#mercury-tex" color="#d8b898"
+          animation="property: rotation; to: 0 360 0; loop: true; dur: 5000; easing: linear">
+        </a-sphere>
+        <a-text value="PLUTO" font="exo2bold" position="0 1.2 0" align="center" color="#ffffff" width="20" billboard></a-text>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+</body>
+</html>
